@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+
+{% block title %}Auditoría - Ecofor Logística{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-clipboard-data"></i> Registros de Auditoría</h2>
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <select class="form-select" name="accion">
+                        <option value="">Todas las acciones</option>
+                        {% for valor, etiqueta in acciones %}
+                            <option value="{{ valor }}">{{ etiqueta }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <input type="text" class="form-control" name="modelo" placeholder="Buscar por modelo...">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel"></i> Filtrar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lista de Registros -->
+    <div class="card">
+        <div class="card-header">
+            <h5>Registros de Auditoría</h5>
+        </div>
+        <div class="card-body">
+            {% if registros %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Fecha y Hora</th>
+                                <th>Usuario</th>
+                                <th>Acción</th>
+                                <th>Modelo</th>
+                                <th>Detalles</th>
+                                <th>IP</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for registro in registros %}
+                                <tr>
+                                    <td>{{ registro.fecha|date:"d/m/Y H:i:s" }}</td>
+                                    <td>{{ registro.usuario.username|default:"Sistema" }}</td>
+                                    <td>
+                                        <span class="badge bg-info">{{ registro.get_accion_display }}</span>
+                                    </td>
+                                    <td>{{ registro.modelo }}</td>
+                                    <td>{{ registro.detalles|truncatewords:10|default:"-" }}</td>
+                                    <td>{{ registro.ip_address|default:"-" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Paginación -->
+                {% if registros.has_other_pages %}
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                            {% if registros.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ registros.previous_page_number }}">Anterior</a>
+                                </li>
+                            {% endif %}
+                            <li class="page-item active">
+                                <span class="page-link">Página {{ registros.number }} de {{ registros.paginator.num_pages }}</span>
+                            </li>
+                            {% if registros.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ registros.next_page_number }}">Siguiente</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <p class="text-muted">No se encontraron registros de auditoría.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

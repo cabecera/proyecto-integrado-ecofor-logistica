@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Operador - Ecofor Logística{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h2 class="mb-4"><i class="bi bi-speedometer2"></i> Dashboard Operador</h2>
+
+    <!-- Estadísticas -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5><i class="bi bi-box"></i> Cargas Pendientes</h5>
+                    <h2>{{ cargas_pendientes }}</h2>
+                    <a href="{% url 'lista_cargas' %}?estado=recibida" class="text-white">Ver todas →</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5><i class="bi bi-container"></i> Contenedores en Preparación</h5>
+                    <h2>{{ contenedores_preparacion }}</h2>
+                    <a href="{% url 'lista_contenedores' %}?estado=en_preparacion" class="text-white">Ver todos →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Acciones Rápidas -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-lightning"></i> Acciones Rápidas</h5>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'crear_carga' %}" class="btn btn-primary me-2">
+                        <i class="bi bi-plus-circle"></i> Registrar Nueva Carga
+                    </a>
+                    <a href="{% url 'lista_cargas' %}" class="btn btn-primary me-2">
+                        <i class="bi bi-box"></i> Gestionar Cargas
+                    </a>
+                    <a href="{% url 'lista_contenedores' %}" class="btn btn-secondary">
+                        <i class="bi bi-container"></i> Gestionar Contenedores
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

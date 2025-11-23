@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Cliente - Ecofor Logística{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h2 class="mb-4"><i class="bi bi-speedometer2"></i> Mi Portal</h2>
+
+    {% if cliente %}
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h5><i class="bi bi-building"></i> {{ cliente.nombre }}</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>RUT:</strong> {{ cliente.rut }}</p>
+                        <p><strong>Contacto:</strong> {{ cliente.contacto_principal|default:"No especificado" }}</p>
+                        <p><strong>Email:</strong> {{ cliente.email|default:"No especificado" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Estadísticas -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card text-white bg-primary">
+                    <div class="card-body">
+                        <h5><i class="bi bi-container"></i> Mis Contenedores</h5>
+                        <h2>{{ mis_contenedores }}</h2>
+                        <a href="{% url 'lista_contenedores' %}" class="text-white">Ver todos →</a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card text-white bg-success">
+                    <div class="card-body">
+                        <h5><i class="bi bi-file-earmark-text"></i> Mis Documentos</h5>
+                        <h2>{{ mis_documentos }}</h2>
+                        <a href="{% url 'lista_documentos' %}" class="text-white">Ver todos →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-warning">
+            No tienes un cliente asociado. Por favor contacta al administrador.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

@@ -1,0 +1,159 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ contenedor.numero }} - Ecofor Logística{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-container"></i> Contenedor: {{ contenedor.numero }}</h2>
+        <a href="{% url 'lista_contenedores' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Información del Contenedor</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Número:</strong> {{ contenedor.numero }}</p>
+                    <p><strong>Cliente:</strong> {{ contenedor.cliente.nombre }}</p>
+                    <p><strong>Tipo:</strong> {{ contenedor.get_tipo_display }}</p>
+                    <p><strong>Estado:</strong>
+                        <span class="badge bg-secondary badge-estado">{{ contenedor.get_estado_display }}</span>
+                    </p>
+                    <p><strong>Puerto Origen:</strong> {{ contenedor.puerto_origen }}</p>
+                    <p><strong>Puerto Destino:</strong> {{ contenedor.puerto_destino }}</p>
+                    {% if contenedor.naviera %}
+                        <p><strong>Naviera:</strong> {{ contenedor.naviera }}</p>
+                    {% endif %}
+                    {% if contenedor.numero_viaje %}
+                        <p><strong>Número de Viaje:</strong> {{ contenedor.numero_viaje }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Fechas</h5>
+                </div>
+                <div class="card-body">
+                    {% if contenedor.fecha_embarque %}
+                        <p><strong>Fecha Embarque:</strong> {{ contenedor.fecha_embarque|date:"d/m/Y" }}</p>
+                    {% endif %}
+                    {% if contenedor.fecha_salida %}
+                        <p><strong>Fecha Salida:</strong> {{ contenedor.fecha_salida|date:"d/m/Y H:i" }}</p>
+                    {% endif %}
+                    {% if contenedor.fecha_llegada %}
+                        <p><strong>Fecha Llegada:</strong> {{ contenedor.fecha_llegada|date:"d/m/Y H:i" }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5>Estadísticas</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Total de Cargas:</strong> {{ contenedor.get_total_cargas }}</p>
+                    <p><strong>Volumen Total:</strong> {{ contenedor.get_volumen_total|floatformat:2 }} m³</p>
+                    <p><strong>Peso Estimado:</strong> {{ contenedor.get_peso_total|floatformat:2 }} kg</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cargas del Contenedor -->
+    <div class="card mt-3">
+        <div class="card-header">
+            <h5>Cargas en el Contenedor</h5>
+        </div>
+        <div class="card-body">
+            {% if contenedor.cargas.all %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Código de Barras</th>
+                                <th>Especie</th>
+                                <th>Volumen (m³)</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for carga in contenedor.cargas.all %}
+                                <tr>
+                                    <td>{{ carga.codigo_barras }}</td>
+                                    <td>{{ carga.especie }}</td>
+                                    <td>{{ carga.volumen }}</td>
+                                    <td>
+                                        <span class="badge bg-secondary badge-estado">{{ carga.get_estado_display }}</span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'detalle_carga' carga.id %}" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-eye"></i> Ver
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted">No hay cargas asignadas a este contenedor.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Documentos del Contenedor -->
+    <div class="card mt-3">
+        <div class="card-header">
+            <h5>Documentos del Contenedor</h5>
+        </div>
+        <div class="card-body">
+            {% if contenedor.documentos.all %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Tipo</th>
+                                <th>Estado</th>
+                                <th>Fecha</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doc in contenedor.documentos.all %}
+                                <tr>
+                                    <td>{{ doc.nombre }}</td>
+                                    <td>{{ doc.get_tipo_display }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if doc.estado == 'aprobado' %}success{% elif doc.estado == 'rechazado' %}danger{% else %}warning{% endif %}">
+                                            {{ doc.get_estado_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ doc.fecha_creacion|date:"d/m/Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'detalle_documento' doc.id %}" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-eye"></i> Ver
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted">No hay documentos asociados a este contenedor.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

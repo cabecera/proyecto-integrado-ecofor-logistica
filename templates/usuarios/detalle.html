@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ usuario.username }} - Ecofor Logística{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-person"></i> Usuario: {{ usuario.username }}</h2>
+        <div>
+            <a href="{% url 'editar_usuario' usuario.id %}" class="btn btn-warning">
+                <i class="bi bi-pencil"></i> Editar
+            </a>
+            <a href="{% url 'lista_usuarios' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Información Personal</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Nombre de Usuario:</strong> {{ usuario.username }}</p>
+                    <p><strong>Nombre Completo:</strong> {{ usuario.get_full_name|default:"No especificado" }}</p>
+                    <p><strong>Email:</strong> {{ usuario.email|default:"No especificado" }}</p>
+                    <p><strong>Teléfono:</strong> {{ usuario.telefono|default:"No especificado" }}</p>
+                    <p><strong>Cargo:</strong> {{ usuario.cargo|default:"No especificado" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Información del Sistema</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Rol/Grupo:</strong>
+                        <span class="badge bg-info">{{ usuario.get_grupo_display }}</span>
+                    </p>
+                    <p><strong>Estado:</strong>
+                        <span class="badge bg-{% if usuario.activo %}success{% else %}danger{% endif %}">
+                            {% if usuario.activo %}Activo{% else %}Inactivo{% endif %}
+                        </span>
+                    </p>
+                    <p><strong>Es Staff:</strong>
+                        <span class="badge bg-{% if usuario.is_staff %}success{% else %}secondary{% endif %}">
+                            {% if usuario.is_staff %}Sí{% else %}No{% endif %}
+                        </span>
+                    </p>
+                    <p><strong>Es Superusuario:</strong>
+                        <span class="badge bg-{% if usuario.is_superuser %}warning{% else %}secondary{% endif %}">
+                            {% if usuario.is_superuser %}Sí{% else %}No{% endif %}
+                        </span>
+                    </p>
+                    <p><strong>Fecha de Creación:</strong> {{ usuario.fecha_creacion|date:"d/m/Y H:i" }}</p>
+                    <p><strong>Último Acceso:</strong> {{ usuario.last_login|date:"d/m/Y H:i"|default:"Nunca" }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if usuario.cliente_asociado.exists %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5>Cliente Asociado</h5>
+            </div>
+            <div class="card-body">
+                {% for cliente in usuario.cliente_asociado.all %}
+                    <p><strong>Cliente:</strong>
+                        <a href="{% url 'detalle_cliente' cliente.id %}">{{ cliente.nombre }}</a>
+                    </p>
+                    <p><strong>RUT:</strong> {{ cliente.rut }}</p>
+                {% endfor %}
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

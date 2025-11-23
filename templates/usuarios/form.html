@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo }} - Ecofor Logística{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-person-gear"></i> {{ titulo }}</h2>
+        <a href="{% url 'lista_usuarios' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Información del Usuario</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.username.id_for_label }}" class="form-label">
+                                    Nombre de Usuario *
+                                </label>
+                                {{ form.username }}
+                                {% if form.username.errors %}
+                                    <div class="text-danger">{{ form.username.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.email.id_for_label }}" class="form-label">
+                                    Email *
+                                </label>
+                                {{ form.email }}
+                                {% if form.email.errors %}
+                                    <div class="text-danger">{{ form.email.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.first_name.id_for_label }}" class="form-label">
+                                    Nombre
+                                </label>
+                                {{ form.first_name }}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.last_name.id_for_label }}" class="form-label">
+                                    Apellido
+                                </label>
+                                {{ form.last_name }}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.telefono.id_for_label }}" class="form-label">
+                                    Teléfono
+                                </label>
+                                {{ form.telefono }}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.cargo.id_for_label }}" class="form-label">
+                                    Cargo
+                                </label>
+                                {{ form.cargo }}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.grupo.id_for_label }}" class="form-label">
+                                Rol/Grupo *
+                            </label>
+                            {{ form.grupo }}
+                            {% if form.grupo.help_text %}
+                                <small class="form-text text-muted">{{ form.grupo.help_text }}</small>
+                            {% endif %}
+                            {% if form.grupo.errors %}
+                                <div class="text-danger">{{ form.grupo.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3" id="cliente-field" style="display: none;">
+                            <label for="{{ form.cliente.id_for_label }}" class="form-label">
+                                Cliente Asociado <span id="cliente-required" style="display: none;" class="text-danger">*</span>
+                            </label>
+                            {{ form.cliente }}
+                            {% if form.cliente.help_text %}
+                                <small class="form-text text-muted">{{ form.cliente.help_text }}</small>
+                            {% endif %}
+                            {% if form.cliente.errors %}
+                                <div class="text-danger">{{ form.cliente.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        {% if form.password1 %}
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <label for="{{ form.password1.id_for_label }}" class="form-label">
+                                        Contraseña *
+                                    </label>
+                                    {{ form.password1 }}
+                                    {% if form.password1.errors %}
+                                        <div class="text-danger">{{ form.password1.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                <div class="col-md-6">
+                                    <label for="{{ form.password2.id_for_label }}" class="form-label">
+                                        Confirmar Contraseña *
+                                    </label>
+                                    {{ form.password2 }}
+                                    {% if form.password2.errors %}
+                                        <div class="text-danger">{{ form.password2.errors }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        {% if form.activo %}
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    {{ form.activo }}
+                                    <label class="form-check-label" for="{{ form.activo.id_for_label }}">
+                                        Usuario Activo
+                                    </label>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> Guardar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Mostrar/ocultar campo de cliente según el rol seleccionado
+    document.addEventListener('DOMContentLoaded', function() {
+        const grupoSelect = document.getElementById('{{ form.grupo.id_for_label }}');
+        const clienteField = document.getElementById('cliente-field');
+
+        function toggleClienteField() {
+            if (grupoSelect.value) {
+                // Obtener el texto del option seleccionado
+                const selectedOption = grupoSelect.options[grupoSelect.selectedIndex];
+                const grupoName = selectedOption.text.toLowerCase();
+                const clienteRequired = document.getElementById('cliente-required');
+                const clienteInput = document.getElementById('{{ form.cliente.id_for_label }}');
+
+                if (grupoName.includes('cliente')) {
+                    clienteField.style.display = 'block';
+                    if (clienteRequired) clienteRequired.style.display = 'inline';
+                    if (clienteInput) clienteInput.setAttribute('required', 'required');
+                } else {
+                    clienteField.style.display = 'none';
+                    if (clienteRequired) clienteRequired.style.display = 'none';
+                    if (clienteInput) clienteInput.removeAttribute('required');
+                }
+            }
+        }
+
+        // Verificar al cargar la página
+        toggleClienteField();
+
+        // Verificar cuando cambia el select
+        grupoSelect.addEventListener('change', toggleClienteField);
+    });
+</script>
+{% endblock %}
+

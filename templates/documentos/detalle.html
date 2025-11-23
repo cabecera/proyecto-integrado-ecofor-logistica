@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ documento.nombre }} - Ecofor Logística{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-file-earmark-text"></i> {{ documento.nombre }}</h2>
+        <div>
+            <a href="{% url 'descargar_documento' documento.id %}" class="btn btn-success">
+                <i class="bi bi-download"></i> Descargar
+            </a>
+            <a href="{% url 'lista_documentos' %}" class="btn btn-secondary">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Información del Documento</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Tipo:</strong> {{ documento.get_tipo_display }}</p>
+                    <p><strong>Nombre:</strong> {{ documento.nombre }}</p>
+                    <p><strong>Estado:</strong>
+                        <span class="badge bg-{% if documento.estado == 'aprobado' %}success{% elif documento.estado == 'rechazado' %}danger{% else %}warning{% endif %}">
+                            {{ documento.get_estado_display }}
+                        </span>
+                    </p>
+                    {% if documento.cliente %}
+                        <p><strong>Cliente:</strong> {{ documento.cliente.nombre }}</p>
+                    {% endif %}
+                    {% if documento.contenedor %}
+                        <p><strong>Contenedor:</strong> {{ documento.contenedor.numero }}</p>
+                    {% endif %}
+                    <p><strong>Tamaño:</strong> {{ documento.get_tamaño_archivo }}</p>
+                    <p><strong>Subido por:</strong> {{ documento.subido_por.get_full_name|default:documento.subido_por.username }}</p>
+                    <p><strong>Fecha de subida:</strong> {{ documento.fecha_creacion|date:"d/m/Y H:i" }}</p>
+                    {% if documento.fecha_vencimiento %}
+                        <p><strong>Fecha de vencimiento:</strong>
+                            {{ documento.fecha_vencimiento|date:"d/m/Y" }}
+                            {% if documento.esta_vencido %}
+                                <span class="badge bg-danger">Vencido</span>
+                            {% endif %}
+                        </p>
+                    {% endif %}
+                    {% if documento.aprobado_por %}
+                        <p><strong>Aprobado por:</strong> {{ documento.aprobado_por.get_full_name|default:documento.aprobado_por.username }}</p>
+                        <p><strong>Fecha de aprobación:</strong> {{ documento.fecha_aprobacion|date:"d/m/Y H:i" }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            {% if documento.descripcion %}
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Descripción</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>{{ documento.descripcion }}</p>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% if documento.observaciones %}
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h5>Observaciones</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>{{ documento.observaciones }}</p>
+                    </div>
+                </div>
+            {% endif %}
+
+            {% if user.es_administrador or user.es_documental %}
+                {% if documento.estado == 'pendiente' %}
+                    <div class="card mt-3">
+                        <div class="card-header">
+                            <h5>Acciones</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" action="{% url 'aprobar_documento' documento.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-check-circle"></i> Aprobar Documento
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Vista previa del documento si es PDF -->
+    {% if documento.get_extension == '.pdf' %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5>Vista Previa</h5>
+            </div>
+            <div class="card-body">
+                <iframe src="{{ documento.archivo.url }}" width="100%" height="600px" style="border: none;"></iframe>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

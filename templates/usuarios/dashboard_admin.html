@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Administrador - Ecofor Logística{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h2 class="mb-4"><i class="bi bi-speedometer2"></i> Dashboard Administrador</h2>
+
+    <!-- Estadísticas -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5><i class="bi bi-people"></i> Clientes</h5>
+                    <h2>{{ total_clientes }}</h2>
+                    <a href="{% url 'lista_clientes' %}" class="text-white">Ver todos →</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5><i class="bi bi-box"></i> Cargas</h5>
+                    <h2>{{ total_cargas }}</h2>
+                    <a href="{% url 'lista_cargas' %}" class="text-white">Ver todas →</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5><i class="bi bi-container"></i> Contenedores</h5>
+                    <h2>{{ total_contenedores }}</h2>
+                    <a href="{% url 'lista_contenedores' %}" class="text-white">Ver todos →</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5><i class="bi bi-file-earmark-text"></i> Documentos Pendientes</h5>
+                    <h2>{{ documentos_pendientes }}</h2>
+                    <a href="{% url 'lista_documentos' %}?estado=pendiente" class="text-white">Ver todos →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Acciones Rápidas -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-lightning"></i> Acciones Rápidas</h5>
+                </div>
+                <div class="card-body">
+                    <a href="{% url 'crear_usuario' %}" class="btn btn-primary me-2">
+                        <i class="bi bi-person-plus"></i> Crear Usuario
+                    </a>
+                    <a href="{% url 'subir_documento' %}" class="btn btn-primary me-2">
+                        <i class="bi bi-upload"></i> Subir Documento
+                    </a>
+                    <a href="{% url 'lista_auditoria' %}" class="btn btn-secondary">
+                        <i class="bi bi-clipboard-data"></i> Ver Auditoría
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

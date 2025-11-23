@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Documental - Ecofor Logística{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h2 class="mb-4"><i class="bi bi-speedometer2"></i> Dashboard Documental</h2>
+
+    <!-- Estadísticas -->
+    <div class="row mb-4">
+        <div class="col-md-12">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5><i class="bi bi-file-earmark-text"></i> Documentos Pendientes de Revisión</h5>
+                    <h2>{{ documentos_pendientes }}</h2>
+                    <a href="{% url 'lista_documentos' %}?estado=pendiente" class="text-white">Ver todos →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Documentos Recientes -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="bi bi-clock-history"></i> Documentos Recientes</h5>
+                </div>
+                <div class="card-body">
+                    {% if documentos_recientes %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Nombre</th>
+                                        <th>Tipo</th>
+                                        <th>Estado</th>
+                                        <th>Fecha</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for doc in documentos_recientes %}
+                                        <tr>
+                                            <td>{{ doc.nombre }}</td>
+                                            <td>{{ doc.get_tipo_display }}</td>
+                                            <td><span class="badge bg-{% if doc.estado == 'aprobado' %}success{% elif doc.estado == 'rechazado' %}danger{% else %}warning{% endif %}">{{ doc.get_estado_display }}</span></td>
+                                            <td>{{ doc.fecha_creacion|date:"d/m/Y H:i" }}</td>
+                                            <td>
+                                                <a href="{% url 'detalle_documento' doc.id %}" class="btn btn-sm btn-primary">
+                                                    <i class="bi bi-eye"></i> Ver
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <p class="text-muted">No hay documentos recientes.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,130 @@
+{% extends 'base.html' %}
+
+{% block title %}Documentos - Ecofor Logística{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-file-earmark-text"></i> Documentos</h2>
+        {% if user.es_administrador or user.es_documental %}
+            <a href="{% url 'subir_documento' %}" class="btn btn-primary">
+                <i class="bi bi-upload"></i> Subir Documento
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <input type="text" class="form-control" name="q" value="{{ busqueda }}" placeholder="Buscar por nombre...">
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" name="tipo">
+                        <option value="">Todos los tipos</option>
+                        {% for valor, etiqueta in tipos %}
+                            <option value="{{ valor }}" {% if tipo_filtro == valor %}selected{% endif %}>{{ etiqueta }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select class="form-select" name="estado">
+                        <option value="">Todos los estados</option>
+                        {% for valor, etiqueta in estados %}
+                            <option value="{{ valor }}" {% if estado_filtro == valor %}selected{% endif %}>{{ etiqueta }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="cliente">
+                        <option value="">Todos los clientes</option>
+                        {% for cliente in clientes %}
+                            <option value="{{ cliente.id }}" {% if cliente_filtro == cliente.id|stringformat:"s" %}selected{% endif %}>{{ cliente.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel"></i> Filtrar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lista de Documentos -->
+    <div class="card">
+        <div class="card-header">
+            <h5>Lista de Documentos</h5>
+        </div>
+        <div class="card-body">
+            {% if documentos %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Tipo</th>
+                                <th>Cliente</th>
+                                <th>Estado</th>
+                                <th>Subido por</th>
+                                <th>Fecha</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for documento in documentos %}
+                                <tr>
+                                    <td>{{ documento.nombre }}</td>
+                                    <td>{{ documento.get_tipo_display }}</td>
+                                    <td>{{ documento.cliente.nombre|default:"-" }}</td>
+                                    <td>
+                                        <span class="badge bg-{% if documento.estado == 'aprobado' %}success{% elif documento.estado == 'rechazado' %}danger{% else %}warning{% endif %}">
+                                            {{ documento.get_estado_display }}
+                                        </span>
+                                    </td>
+                                    <td>{{ documento.subido_por.get_full_name|default:documento.subido_por.username }}</td>
+                                    <td>{{ documento.fecha_creacion|date:"d/m/Y" }}</td>
+                                    <td>
+                                        <a href="{% url 'detalle_documento' documento.id %}" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-eye"></i> Ver
+                                        </a>
+                                        <a href="{% url 'descargar_documento' documento.id %}" class="btn btn-sm btn-success">
+                                            <i class="bi bi-download"></i> Descargar
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Paginación -->
+                {% if documentos.has_other_pages %}
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                            {% if documentos.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ documentos.previous_page_number }}">Anterior</a>
+                                </li>
+                            {% endif %}
+                            <li class="page-item active">
+                                <span class="page-link">Página {{ documentos.number }} de {{ documentos.paginator.num_pages }}</span>
+                            </li>
+                            {% if documentos.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ documentos.next_page_number }}">Siguiente</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <p class="text-muted">No se encontraron documentos.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ carga.codigo_barras }} - Ecofor Logística{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-box"></i> Carga: {{ carga.codigo_barras }}</h2>
+        <a href="{% url 'lista_cargas' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Información de la Carga</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Código de Barras:</strong> {{ carga.codigo_barras }}</p>
+                    <p><strong>Cliente:</strong> {{ carga.cliente.nombre }}</p>
+                    <p><strong>Especie:</strong> {{ carga.especie }}</p>
+                    <p><strong>Diámetro:</strong> {{ carga.diametro }} cm</p>
+                    <p><strong>Largo:</strong> {{ carga.largo }} m</p>
+                    <p><strong>Volumen:</strong> {{ carga.volumen }} m³</p>
+                    {% if carga.lote %}
+                        <p><strong>Número de Lote:</strong> {{ carga.lote }}</p>
+                    {% endif %}
+                    <p><strong>Estado:</strong>
+                        <span class="badge bg-secondary badge-estado">{{ carga.get_estado_display }}</span>
+                    </p>
+                    {% if carga.registrado_por %}
+                        <p><strong>Registrado por:</strong> {{ carga.registrado_por.get_full_name|default:carga.registrado_por.username }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Fechas del Proceso</h5>
+                </div>
+                <div class="card-body">
+                    <p><strong>Recepción:</strong> {{ carga.fecha_recepcion|date:"d/m/Y H:i" }}</p>
+                    {% if carga.fecha_etiquetado %}
+                        <p><strong>Etiquetado:</strong> {{ carga.fecha_etiquetado|date:"d/m/Y H:i" }}</p>
+                    {% endif %}
+                    {% if carga.fecha_consolidacion %}
+                        <p><strong>Consolidación:</strong> {{ carga.fecha_consolidacion|date:"d/m/Y H:i" }}</p>
+                    {% endif %}
+                    {% if carga.fecha_tratamiento %}
+                        <p><strong>Tratamiento:</strong> {{ carga.fecha_tratamiento|date:"d/m/Y H:i" }}</p>
+                    {% endif %}
+                    {% if carga.fecha_embarque %}
+                        <p><strong>Embarque:</strong> {{ carga.fecha_embarque|date:"d/m/Y H:i" }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if user.es_operador or user.es_administrador %}
+                <div class="card mt-3">
+                    <div class="card-header">
+                        <h5>Acciones</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <a href="{% url 'editar_carga' carga.id %}" class="btn btn-warning w-100 mb-2">
+                                    <i class="bi bi-pencil"></i> Editar Carga
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <form method="post" action="{% url 'actualizar_estado_carga' carga.id %}">
+                                    {% csrf_token %}
+                                    <div class="mb-2">
+                                        <select class="form-select" name="estado" required>
+                                            {% for valor, etiqueta in carga.EstadoCarga.choices %}
+                                                <option value="{{ valor }}" {% if carga.estado == valor %}selected{% endif %}>{{ etiqueta }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="bi bi-arrow-repeat"></i> Actualizar Estado
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if carga.observaciones %}
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5>Observaciones</h5>
+            </div>
+            <div class="card-body">
+                <p>{{ carga.observaciones }}</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

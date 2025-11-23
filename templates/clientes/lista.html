@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block title %}Clientes - Ecofor Logística{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-people"></i> Clientes</h2>
+    </div>
+
+    <!-- Búsqueda -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-10">
+                    <input type="text" class="form-control" name="q" value="{{ busqueda }}" placeholder="Buscar por nombre o RUT...">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Buscar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lista de Clientes -->
+    <div class="card">
+        <div class="card-header">
+            <h5>Lista de Clientes</h5>
+        </div>
+        <div class="card-body">
+            {% if clientes %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>RUT</th>
+                                <th>Contacto</th>
+                                <th>Email</th>
+                                <th>Embarques</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for cliente in clientes %}
+                                <tr>
+                                    <td>{{ cliente.nombre }}</td>
+                                    <td>{{ cliente.rut }}</td>
+                                    <td>{{ cliente.contacto_principal|default:"-" }}</td>
+                                    <td>{{ cliente.email|default:"-" }}</td>
+                                    <td>{{ cliente.get_total_embarques }}</td>
+                                    <td>
+                                        <a href="{% url 'detalle_cliente' cliente.id %}" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-eye"></i> Ver
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Paginación -->
+                {% if clientes.has_other_pages %}
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                            {% if clientes.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ clientes.previous_page_number }}">Anterior</a>
+                                </li>
+                            {% endif %}
+                            <li class="page-item active">
+                                <span class="page-link">Página {{ clientes.number }} de {{ clientes.paginator.num_pages }}</span>
+                            </li>
+                            {% if clientes.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ clientes.next_page_number }}">Siguiente</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <p class="text-muted">No se encontraron clientes.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

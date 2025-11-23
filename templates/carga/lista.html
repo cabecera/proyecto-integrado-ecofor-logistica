@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}Carga - Ecofor Logística{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-box"></i> Carga</h2>
+        {% if user.es_operador or user.es_administrador %}
+            <a href="{% url 'crear_carga' %}" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Registrar Nueva Carga
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-4">
+                    <input type="text" class="form-control" name="q" value="{{ busqueda }}" placeholder="Buscar por código de barras...">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="estado">
+                        <option value="">Todos los estados</option>
+                        {% for valor, etiqueta in estados %}
+                            <option value="{{ valor }}" {% if estado_filtro == valor %}selected{% endif %}>{{ etiqueta }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" name="cliente">
+                        <option value="">Todos los clientes</option>
+                        {% for cliente in clientes %}
+                            <option value="{{ cliente.id }}" {% if cliente_filtro == cliente.id|stringformat:"s" %}selected{% endif %}>{{ cliente.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-funnel"></i> Filtrar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lista de Cargas -->
+    <div class="card">
+        <div class="card-header">
+            <h5>Lista de Cargas</h5>
+        </div>
+        <div class="card-body">
+            {% if cargas %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Código de Barras</th>
+                                <th>Cliente</th>
+                                <th>Lote</th>
+                                <th>Especie</th>
+                                <th>Volumen (m³)</th>
+                                <th>Estado</th>
+                                <th>Registrado por</th>
+                                <th>Fecha Recepción</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for carga in cargas %}
+                                <tr>
+                                    <td><strong>{{ carga.codigo_barras }}</strong></td>
+                                    <td>{{ carga.cliente.nombre }}</td>
+                                    <td>{{ carga.lote|default:"-" }}</td>
+                                    <td>{{ carga.especie }}</td>
+                                    <td>{{ carga.volumen }}</td>
+                                    <td>
+                                        <span class="badge bg-secondary badge-estado">{{ carga.get_estado_display }}</span>
+                                    </td>
+                                    <td>{{ carga.registrado_por.get_full_name|default:carga.registrado_por.username|default:"-" }}</td>
+                                    <td>{{ carga.fecha_recepcion|date:"d/m/Y H:i" }}</td>
+                                    <td>
+                                        <a href="{% url 'detalle_carga' carga.id %}" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-eye"></i> Ver
+                                        </a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Paginación -->
+                {% if cargas.has_other_pages %}
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination justify-content-center">
+                            {% if cargas.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ cargas.previous_page_number }}">Anterior</a>
+                                </li>
+                            {% endif %}
+                            <li class="page-item active">
+                                <span class="page-link">Página {{ cargas.number }} de {{ cargas.paginator.num_pages }}</span>
+                            </li>
+                            {% if cargas.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ cargas.next_page_number }}">Siguiente</a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                {% endif %}
+            {% else %}
+                <p class="text-muted">No se encontraron cargas.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+

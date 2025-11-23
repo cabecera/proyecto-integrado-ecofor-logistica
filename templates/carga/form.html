@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ titulo }} - Ecofor Logística{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2><i class="bi bi-box"></i> {{ titulo }}</h2>
+        <a href="{% url 'lista_cargas' %}" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Volver
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Información de la Carga</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="{{ form.cliente.id_for_label }}" class="form-label">
+                                    Cliente *
+                                </label>
+                                {{ form.cliente }}
+                                {% if form.cliente.errors %}
+                                    <div class="text-danger">{{ form.cliente.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label for="{{ form.especie.id_for_label }}" class="form-label">
+                                    Especie
+                                </label>
+                                {{ form.especie }}
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="{{ form.diametro.id_for_label }}" class="form-label">
+                                    Diámetro (cm) *
+                                </label>
+                                {{ form.diametro }}
+                                {% if form.diametro.errors %}
+                                    <div class="text-danger">{{ form.diametro.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="{{ form.largo.id_for_label }}" class="form-label">
+                                    Largo (m) *
+                                </label>
+                                {{ form.largo }}
+                                {% if form.largo.errors %}
+                                    <div class="text-danger">{{ form.largo.errors }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-4">
+                                <label for="{{ form.volumen.id_for_label }}" class="form-label">
+                                    Volumen (m³) *
+                                </label>
+                                {{ form.volumen }}
+                                {% if form.volumen.errors %}
+                                    <div class="text-danger">{{ form.volumen.errors }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="{{ form.lote.id_for_label }}" class="form-label">
+                                Número de Lote
+                            </label>
+                            {{ form.lote }}
+                            {% if form.lote.help_text %}
+                                <small class="form-text text-muted">{{ form.lote.help_text }}</small>
+                            {% endif %}
+                        </div>
+
+                        {% if form.estado %}
+                            <div class="mb-3">
+                                <label for="{{ form.estado.id_for_label }}" class="form-label">
+                                    Estado
+                                </label>
+                                {{ form.estado }}
+                            </div>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label for="{{ form.observaciones.id_for_label }}" class="form-label">
+                                Observaciones
+                            </label>
+                            {{ form.observaciones }}
+                        </div>
+
+                        {% if form.activo %}
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    {{ form.activo }}
+                                    <label class="form-check-label" for="{{ form.activo.id_for_label }}">
+                                        Carga Activa
+                                    </label>
+                                </div>
+                            </div>
+                        {% endif %}
+
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> Guardar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
